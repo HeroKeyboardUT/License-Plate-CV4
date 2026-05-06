@@ -1,0 +1,7 @@
+\beamer@sectionintoc {1}{Mô tả bài toán và mục tiêu}{3}{0}{1}
+\beamer@sectionintoc {2}{Cơ sở lý thuyết}{6}{0}{2}
+\beamer@sectionintoc {3}{Hiện thực}{10}{0}{3}
+\beamer@sectionintoc {4}{Dữ liệu sử dụng}{14}{0}{4}
+\beamer@sectionintoc {5}{Kết quả thực nghiệm}{16}{0}{5}
+\beamer@sectionintoc {6}{Nhận xét và thảo luận}{20}{0}{6}
+\beamer@sectionintoc {7}{Kết luận và hướng phát triển}{22}{0}{7}

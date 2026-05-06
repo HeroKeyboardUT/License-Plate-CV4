@@ -1,0 +1,44 @@
+\contentsline {section}{\numberline {1}Mô tả bài toán và mục tiêu}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Giới thiệu bài toán}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Đầu vào / Đầu ra}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Mục tiêu chính}{3}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Phạm vi và giả định}{3}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Cơ sở lý thuyết}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Kiến trúc YOLOv8 -- Phát hiện đối tượng bằng Deep Learning}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Phương pháp phát hiện truyền thống -- Sobel, Otsu và Morphology}{4}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Bộ lọc Sobel -- Phát hiện biên}{4}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}Phân ngưỡng Otsu}{5}{subsubsection.2.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.3}Phép toán hình thái học (Morphological Operations)}{5}{subsubsection.2.2.3}%
+\contentsline {subsubsection}{\numberline {2.2.4}Trích xuất và lọc Contour}{5}{subsubsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.3}Tiền xử lý ảnh}{5}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}Gaussian Blur -- Giảm nhiễu}{5}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}CLAHE -- Cân bằng độ tương phản thích nghi}{6}{subsubsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.4}Biến đổi hình học -- Perspective Transform}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}PARSeq -- Nhận diện ký tự (OCR)}{6}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Non-Maximum Suppression (NMS)}{7}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Hiện thực}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Hướng 1: Phát hiện bằng Deep Learning (YOLOv8 + PARSeq)}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Hướng 2: Xử lý vùng hình học (Traditional CV + PARSeq)}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Luồng đánh giá kiểm định đa cấu trúc}{10}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Dữ liệu sử dụng}{10}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Nguồn dữ liệu}{10}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Tiền xử lý dữ liệu}{10}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Kết quả thực nghiệm}{11}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Trực quan hóa các bước xử lý trung gian}{11}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}Pipeline tiền xử lý ảnh biển số}{11}{subsubsection.5.1.1}%
+\contentsline {subsubsection}{\numberline {5.1.2}Pipeline phát hiện Traditional CV}{11}{subsubsection.5.1.2}%
+\contentsline {subsubsection}{\numberline {5.1.3}Nắn thẳng biển số (Warp Perspective)}{12}{subsubsection.5.1.3}%
+\contentsline {subsection}{\numberline {5.2}Kết quả nhận diện hoàn chỉnh}{13}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Đánh giá định lượng}{13}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Nhận xét và thảo luận}{14}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Điểm mạnh của hệ thống}{14}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}Pipeline YOLO + PARSeq}{14}{subsubsection.6.1.1}%
+\contentsline {subsubsection}{\numberline {6.1.2}Pipeline Traditional CV + PARSeq}{14}{subsubsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.2}Các trường hợp làm chưa tốt}{14}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Thảo luận}{15}{subsection.6.3}%
+\contentsline {subsubsection}{\numberline {6.3.1}So sánh hai phương pháp phát hiện}{15}{subsubsection.6.3.1}%
+\contentsline {subsubsection}{\numberline {6.3.2}Ảnh hưởng của tham số}{15}{subsubsection.6.3.2}%
+\contentsline {subsubsection}{\numberline {6.3.3}Hạn chế của hệ thống}{15}{subsubsection.6.3.3}%
+\contentsline {section}{\numberline {7}Kết luận và hướng phát triển}{16}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Kết luận}{16}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Hướng phát triển}{16}{subsection.7.2}%

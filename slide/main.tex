@@ -1,0 +1,553 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% --- Encoding ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{textcomp}
+
+% --- Packages ---
+\usetheme{metropolis}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\renewcommand{\arraystretch}{1.2}
+\setbeamertemplate{navigation symbols}{}
+
+% --- Colors (Black & White) ---
+\setbeamercolor{frametitle}{bg=white, fg=black}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{section in toc}{fg=black}
+\setbeamercolor{block title}{bg=gray!15, fg=black}
+\setbeamercolor{block body}{bg=gray!5}
+
+% --- Frame Title ---
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=5ex,dp=1.5ex,sep=0pt]{frametitle}
+    \hspace*{2em}\textbf{\insertframetitle}
+  \end{beamercolorbox}%
+  \nointerlineskip%
+  \hrule height 0.5pt \relax
+}
+\makeatother
+
+% --- Title ---
+\title{Hệ thống Nhận diện Biển số Xe}
+\subtitle{Bài tập lớn -- Xử lý ảnh số và Thị giác máy tính}
+\author{Nguyễn Thiên Hào \quad Phạm Quang Hiếu \\
+        Nguyễn Thái Vũ Hoàng \quad Trịnh Nguyên Phát}
+\institute{GVHD: Võ Thanh Hùng}
+\date{Tháng 04/2026}
+
+\begin{document}
+
+\maketitle
+
+% -------------------------------------------------------
+\begin{frame}{Nội dung trình bày}
+  \tableofcontents
+\end{frame}
+
+% =======================================================
+\section{Mô tả bài toán và mục tiêu}
+% =======================================================
+
+\begin{frame}{Mô tả bài toán}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Bài toán:} Nhận diện biển số xe (LPR) từ ảnh/video camera giao thông.
+
+      \vspace{0.2cm}
+      \textbf{Mục tiêu chính:}
+      \begin{enumerate}
+        \item Xây dựng pipeline end-to-end hoàn chỉnh.
+        \item So sánh \textbf{YOLOv8} và \textbf{Traditional CV} ở bước phát hiện.
+        \item Kết hợp \textbf{PARSeq OCR} để đọc ký tự.
+        \item Đánh giá định lượng: Accuracy, Precision, Recall, F1.
+      \end{enumerate}
+
+      \vspace{0.2cm}
+      \textbf{Phạm vi:} Biển số xe máy Việt Nam, chụp phía trước/sau.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=\linewidth]{../results/report_images/frame_0_full_result.jpg}
+        \caption{\scriptsize Kết quả đầu ra mẫu.}
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dữ liệu và đầu vào / đầu ra}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{Bộ dữ liệu GreenParking:}
+      \begin{itemize}
+        \item Ảnh xe máy từ camera bãi đỗ xe Việt Nam.
+        \item Chia thành tập \texttt{valid/} và \texttt{test/}.
+        \item Nhãn GT lưu dạng JSON: \texttt{\{tên\_ảnh: biển\_số\}}.
+      \end{itemize}
+
+      \vspace{0.2cm}
+      \textbf{Đầu vào / đầu ra:}
+      \begin{itemize}
+        \item \textbf{Input:} Ảnh JPG/PNG hoặc video MP4/AVI.
+        \item \textbf{Output:} Bounding box + chuỗi biển số chuẩn hóa (VD: \texttt{59C1-65331}).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.17\textheight]{../results/report_images/frame_0_plate_0_1_original.jpg}
+        \quad
+        \includegraphics[height=0.17\textheight]{../results/report_images/frame_0_plate_0_5_warped.jpg}
+        \caption{\scriptsize Ảnh crop và biển số sau nắn thẳng.}
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =======================================================
+\section{Cơ sở lý thuyết}
+% =======================================================
+
+\begin{frame}{YOLOv8 -- Phát hiện đối tượng Deep Learning}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Đặc điểm:}
+      \begin{itemize}
+        \item Single-stage detector: dự đoán bounding box trong một forward pass.
+        \item Anchor-free, backbone + neck + decoupled head.
+        \item Input: ảnh $640 \times 640$; output: $(x_1,y_1,x_2,y_2)$ + confidence.
+        \item NMS lọc box trùng (IoU threshold = 0.4).
+      \end{itemize}
+
+      \vspace{0.15cm}
+      \textbf{Lý do chọn:}
+      \begin{itemize}
+        \item Tốc độ nhanh, phù hợp xử lý real-time.
+        \item Trọng số \texttt{license\_plate.pt} đã fine-tune sẵn.
+        \item Ổn định với nhiều điều kiện ánh sáng.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Cấu hình sử dụng}
+        \scriptsize
+        \begin{tabular}{ll}
+          \toprule
+          Tham số & Giá trị \\
+          \midrule
+          Input size & $640 \times 640$ \\
+          Confidence & $\geq 0.2$ \\
+          NMS IoU & $0.4$ \\
+          Model & \texttt{license\_plate.pt} \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Traditional CV -- Sobel + Morphology}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Các bước chính:}
+      \begin{enumerate}
+        \item Grayscale + Gaussian Blur ($5\times5$).
+        \item Sobel X -- làm nổi biên dọc (ký tự trên biển).
+        \item Otsu threshold -- nhị phân hóa tự động.
+        \item Morphology Close ($17\times4$) -- nối ký tự.
+        \item Morphology Open ($3\times3$) -- loại nhiễu nhỏ.
+        \item Find Contours + lọc heuristic (aspect ratio, extent).
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \textbf{Tiêu chí lọc contour:}
+      \begin{itemize}
+        \item Aspect ratio: $1.0 < w/h < 5.5$
+        \item Extent: $> 0.45$
+        \item Diện tích: $0.5\%\text{--}40\%$ tổng ảnh
+      \end{itemize}
+
+      \vspace{0.15cm}
+      \begin{block}{Lý do dùng Sobel X}
+        \scriptsize
+        Ký tự biển số tạo nhiều biên dọc xếp sát nhau -- Sobel X làm nổi vùng này hiệu quả.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{PARSeq OCR \& Perspective Transform}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{PARSeq (Scene Text Recognition):}
+      \begin{itemize}
+        \item Transformer-based, permuted autoregressive.
+        \item Input: ảnh resize $128 \times 32$, normalize $\mu=\sigma=0.5$.
+        \item Output: chuỗi ký tự + confidence score.
+        \item Biển 2 dòng ($w/h < 2.8$): tách thành dòng trên/dưới, OCR riêng rồi ghép.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Perspective Transform (nắn thẳng):}
+      \begin{itemize}
+        \item Tìm 4 góc biển số (contour xấp xỉ đa giác hoặc \texttt{minAreaRect}).
+        \item Tính ma trận $M_{3\times3}$ từ 4 điểm nguồn $\to$ đích.
+        \item Warp ảnh về hình chữ nhật chuẩn trước OCR.
+      \end{itemize}
+
+      \vspace{0.1cm}
+      \textbf{Tiền xử lý ảnh:}
+      \begin{itemize}
+        \item Gaussian Blur ($3\times3$) -- khử nhiễu.
+        \item CLAHE (clip=1.5, tile=$8\times8$) -- tăng tương phản.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =======================================================
+\section{Hiện thực}
+% =======================================================
+
+\begin{frame}{Kiến trúc hệ thống tổng thể}
+  \small
+  \begin{center}
+  \resizebox{0.90\linewidth}{!}{
+  \begin{tikzpicture}[
+    node distance=0.7cm and 1.1cm,
+    box/.style={rectangle, draw, thick, rounded corners=2pt,
+                minimum height=0.9cm, text width=2.4cm, align=center, fill=gray!8},
+    arrow/.style={-{Stealth[scale=0.9]}, thick}
+  ]
+    \node[box] (input)  {Ảnh / Video};
+    \node[box, right=of input]  (detect) {Detect biển số\\(YOLO / CV)};
+    \node[box, right=of detect] (geom)   {Crop + Warp\\(Geometry)};
+    \node[box, right=of geom]   (ocr)    {PARSeq OCR};
+    \node[box, right=of ocr]    (out)    {Output\\Ảnh/Video/Log};
+    \node[box, below=0.7cm of ocr] (eval) {Evaluation\\Acc/P/R/F1};
+
+    \draw[arrow] (input)  -- (detect);
+    \draw[arrow] (detect) -- (geom);
+    \draw[arrow] (geom)   -- (ocr);
+    \draw[arrow] (ocr)    -- (out);
+    \draw[arrow] (ocr)    -- (eval);
+    \draw[arrow] (eval)   -- (out);
+  \end{tikzpicture}}
+  \end{center}
+
+  \vspace{0.15cm}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{Module chính:}
+      \begin{itemize}
+        \item \texttt{main.py} -- Entry point, CLI args.
+        \item \texttt{src/detection.py} -- YOLO \& CV detector.
+        \item \texttt{src/geometry.py} -- Crop + Warp.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item \texttt{src/preprocessing.py} -- Blur, CLAHE.
+        \item \texttt{src/ocr.py} -- PARSeq wrapper.
+        \item \texttt{src/utils.py} -- Vẽ box, format, eval.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Pipeline YOLOv8 + PARSeq}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Luồng xử lý:}
+      \begin{enumerate}
+        \item YOLOv8 phát hiện bounding box biển số.
+        \item NMS giữ lại box tốt nhất (IoU=0.4).
+        \item Crop + CLAHE + Gaussian Blur.
+        \item Perspective Warp về hình chữ nhật.
+        \item PARSeq đọc chuỗi ký tự.
+        \item Format chuẩn hóa (Regex).
+      \end{enumerate}
+
+      \vspace{0.1cm}
+      \begin{block}{Lệnh chạy}
+        \scriptsize\texttt{python main.py --input img.jpg --method yolo}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.14\textheight]{../results/report_images/frame_0_plate_0_1_original.jpg}
+      \end{figure}
+      {\centering\scriptsize Ảnh gốc (crop từ YOLO)\par}
+      \vspace{0.1cm}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.14\textheight]{../results/report_images/frame_0_plate_0_4_enhanced.jpg}
+      \end{figure}
+      {\centering\scriptsize Sau CLAHE -- đưa vào warp \& OCR\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Pipeline Traditional CV + PARSeq}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Luồng xử lý:}
+      \begin{enumerate}
+        \item Grayscale + Gaussian Blur.
+        \item Sobel X -- gradient biên dọc.
+        \item Otsu threshold -- nhị phân hóa.
+        \item Morphology Close ($17\times4$) + Open.
+        \item Find contours + lọc heuristic.
+        \item Crop vùng tốt nhất, warp, OCR bằng PARSeq.
+      \end{enumerate}
+
+      \vspace{0.1cm}
+      \begin{block}{Ưu điểm}
+        \scriptsize Không cần GPU, dễ giải thích, tùy biến tham số linh hoạt.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.15\textheight]{../results/report_images/cv_1_sobel_thresh.jpg}
+      \end{figure}
+      {\centering\scriptsize (a) Sobel X + Otsu Threshold\par}
+      \vspace{0.1cm}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.15\textheight]{../results/report_images/cv_2_morph_blob.jpg}
+      \end{figure}
+      {\centering\scriptsize (b) Sau Morphology -- gom khối biển số\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =======================================================
+\section{Dữ liệu sử dụng}
+% =======================================================
+
+\begin{frame}{Bộ dữ liệu GreenParking}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Cấu trúc dữ liệu:}
+      \begin{itemize}
+        \item Nguồn: Camera bãi đỗ xe -- biển số xe máy VN.
+        \item \texttt{test/} -- tập kiểm tra chính (\texttt{test\_labels.json}).
+        \item \texttt{valid/} -- tập kiểm chứng (\texttt{valid\_labels.json}).
+        \item Nhãn: JSON cặp \texttt{\{tên\_ảnh: chuỗi\_biển\_số\}}.
+      \end{itemize}
+
+      \vspace{0.2cm}
+      \textbf{Tiền xử lý ảnh đầu vào:}
+      \begin{enumerate}
+        \item BGR $\to$ Grayscale.
+        \item Gaussian Blur ($3\times3$).
+        \item CLAHE (clip=1.5, tile=$8\times8$).
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.14\textheight]{../results/report_images/frame_0_plate_0_2_grayscale.jpg}
+      \end{figure}
+      {\centering\scriptsize Grayscale\par}
+      \vspace{0.1cm}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.14\textheight]{../results/report_images/frame_0_plate_0_4_enhanced.jpg}
+      \end{figure}
+      {\centering\scriptsize Sau CLAHE\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =======================================================
+\section{Kết quả thực nghiệm}
+% =======================================================
+
+\begin{frame}{So sánh định lượng hai phương pháp}
+  \small
+  \begin{center}
+    \begin{tabular}{lrrrr}
+      \toprule
+      \textbf{Phương pháp} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+      \midrule
+      YOLO + PARSeq         & \textbf{96.74\%} & \textbf{100.00\%} & \textbf{96.74\%} & \textbf{0.9834} \\
+      Traditional CV + PARSeq & 45.14\%        & 65.95\%           & 45.14\%         & 0.5360 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vspace{0.2cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Nhận xét:}
+      \begin{itemize}
+        \item YOLO: precision 100\% -- box detect rất ổn định.
+        \item CV: dễ nhầm đèn, logo, chữ trên cản xe (nhiều biên dọc).
+        \item Chênh lệch lớn nhất ở accuracy và recall.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Kết luận nhanh}
+        \small YOLO + PARSeq vượt trội rõ rệt -- phù hợp triển khai thực tế. Traditional CV giá trị như baseline dễ giải thích.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ảnh trung gian pipeline}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.15\textheight]{../results/report_images/frame_0_plate_0_1_original.jpg}
+      \end{figure}
+      {\centering\scriptsize (a) Ảnh gốc (crop)\par}
+
+      \vspace{0.1cm}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.15\textheight]{../results/report_images/frame_0_plate_0_3_denoised.jpg}
+      \end{figure}
+      {\centering\scriptsize (b) Sau Gaussian Blur\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.15\textheight]{../results/report_images/frame_0_plate_0_4_enhanced.jpg}
+      \end{figure}
+      {\centering\scriptsize (c) Sau CLAHE\par}
+
+      \vspace{0.1cm}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.15\textheight]{../results/report_images/frame_0_plate_0_5_warped.jpg}
+      \end{figure}
+      {\centering\scriptsize (d) Sau Perspective Warp $\to$ đưa vào PARSeq\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Các trường hợp lỗi điển hình}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.20\textheight]{../results/output_failed/yolo/0135_01754_b_ORIGINAL.jpg}
+      \end{figure}
+      {\centering\scriptsize YOLO: ảnh gốc của case fail\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[height=0.20\textheight]{../results/output_failed/cv/0002_02183_b_ORIGINAL.jpg}
+      \end{figure}
+      {\centering\scriptsize Traditional CV: ảnh gốc của case fail\par}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \textbf{YOLO fail:} Biển quá nhỏ, bị che khuất hoặc độ tương phản thấp.
+    \item \textbf{CV fail:} Nền nhiều biên dọc (đèn, logo, biển quảng cáo).
+    \item \textbf{Chung:} Ảnh mờ, góc nghiêng mạnh, biển số bị che một phần.
+  \end{itemize}
+\end{frame}
+
+% =======================================================
+\section{Nhận xét và thảo luận}
+% =======================================================
+
+\begin{frame}{So sánh hai phương pháp -- Nhận xét}
+  \small
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Tiêu chí} & \textbf{YOLO + PARSeq} & \textbf{Traditional CV + PARSeq} \\
+    \midrule
+    Độ chính xác phát hiện & Cao (96.74\%)     & Trung bình (45.14\%) \\
+    Kháng nhiễu nền         & Tốt               & Kém \\
+    Yêu cầu GPU             & Có                & Không \\
+    Cần dữ liệu huấn luyện  & Có                & Không \\
+    Khả năng giải thích     & Thấp (black-box)  & Cao (white-box) \\
+    Tùy biến tham số        & Thấp              & Cao \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{0.15cm}
+  \textbf{Ảnh hưởng tham số quan trọng:}
+  \begin{itemize}
+    \item Confidence YOLO = 0.2: ngưỡng thấp giảm bỏ sót, có thể tăng false positive.
+    \item Kernel morphology $17\times4$: hiệu quả cho biển 1 dòng, kém hơn với biển 2 dòng.
+    \item CLAHE clip=1.5: tránh tăng nhiễu quá mức, phù hợp nền đồng nhất.
+  \end{itemize}
+\end{frame}
+
+% =======================================================
+\section{Kết luận và hướng phát triển}
+% =======================================================
+
+\begin{frame}{Kết luận và hướng phát triển}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \textbf{Kết luận:}
+      \begin{itemize}
+        \item Pipeline hoàn chỉnh: Detection $\to$ Geometry $\to$ OCR $\to$ Evaluation.
+        \item YOLO + PARSeq: kết quả tốt nhất (Acc 96.74\%, F1 0.98).
+        \item Traditional CV: baseline hữu ích, dễ giải thích, không cần GPU.
+        \item Hệ thống lưu ảnh trung gian và case lỗi để phân tích thủ công.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Hướng phát triển:}
+      \begin{itemize}
+        \item Fine-tune PARSeq trên biển số Việt Nam.
+        \item Tích hợp SORT/DeepSORT tracking cho video dài.
+        \item Super-resolution (ESRGAN) cho ảnh chất lượng thấp.
+        \item Mở rộng hỗ trợ biển ô tô.
+        \item Chuyển sang TensorRT/ONNX để tăng tốc.
+      \end{itemize}
+
+      \vspace{0.1cm}
+      \begin{block}{Thông điệp}
+        \small Detect chính xác + Warp tốt + OCR phù hợp = Hệ thống LPR hiệu quả.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{}
+  \begin{center}
+    \Large\textbf{Cảm ơn thầy và các bạn đã lắng nghe!}
+
+    \vspace{0.4cm}
+    \normalsize\textbf{Repository:}\\
+    \texttt{https://github.com/TrinhPhat2082005/BTL4\_CV}
+  \end{center}
+\end{frame}
+
+\end{document}

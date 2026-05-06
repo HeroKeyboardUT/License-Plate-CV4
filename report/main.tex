@@ -1,0 +1,620 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+\usepackage{vntex}
+\usepackage{amsmath}
+\usepackage{lastpage}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{enumerate}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx, caption}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{graphics}
+\usepackage{geometry}
+\usepackage{footnote}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{xfrac}
+\usepackage{indentfirst}
+\usetikzlibrary{shapes, arrows, positioning, fit, calc, snakes, backgrounds}
+\usepackage{bm}
+\usepackage{float}
+\usepackage[colorlinks]{hyperref}
+\usepackage[
+ sort=none,
+ abbreviations,
+ symbols,
+ stylemods,style=list,
+ nogroupskip, nonumberlist, nomain
+]{glossaries-extra}
+
+% Colors
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.6,0.2,0.6}
+\definecolor{backcolor}{rgb}{0.95,0.95,0.95}
+\definecolor{mathblue}{RGB}{0,114,188}
+\def\labelitemi{--}
+
+% Code style
+\lstdefinestyle{custom}{
+    backgroundcolor=\color{backcolor},
+    commentstyle=\color{codegray},
+    keywordstyle=\color{blue},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numberstyle=\tiny\color{codegray},
+    rulecolor=\color{black},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=custom}
+
+% Formatting
+\DeclareMathOperator{\arccot}{arccot}
+\captionsetup[table]{name=Bảng}
+\captionsetup[figure]{name=Hình}
+\newenvironment{Description}{\list{}{%
+    \let\makelabel\descriptionlabel
+    \setlength{\rightmargin}{\leftmargin}
+    \setlength{\labelwidth}{0pt}
+    }}{\endlist}
+
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+
+\newtheorem{theorem}{{\bf Theorem}}
+\newtheorem{property}{{\bf Property}}
+\newtheorem{proposition}{{\bf Proposition}}
+\newtheorem{corollary}[proposition]{{\bf Corollary}}
+\newtheorem{lemma}[proposition]{{\bf Lemma}}
+
+% Header/Footer
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=10mm, height=10mm]{hcmut.jpg}}
+   \end{picture}&
+	\begin{tabular}{l}
+		\textbf{\bf \ttfamily Ho Chi Minh City University of Technology}\\
+		\textbf{\bf \ttfamily Faculty of Computer Science and Engineering}
+	\end{tabular}
+ \end{tabular}
+}
+\fancyhead[R]{\begin{tabular}{l}\tiny \bf \\\tiny \bf \end{tabular}}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize \ttfamily Báo cáo Bài tập lớn -- Xử lý ảnh số và thị giác máy tính}
+\fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\begin{document}
+
+% =======================================================================
+% TITLE PAGE
+% =======================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2pt]
+    ($(current page.north west) + (1cm,-1cm)$) rectangle
+    ($(current page.south east) + (-1cm,1cm)$);
+\end{tikzpicture}
+\begin{center}
+{\large \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}}\\[0.3cm]
+    {\large \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}}\\[0.3cm]
+    {\large \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}}\\[0.3cm]
+\end{center}
+
+\vspace{0.1cm}
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=4cm]{hcmut.jpg}
+\end{center}
+\end{figure}
+\begin{flushleft}
+    \large \textbf{Xử lý ảnh số và thị giác máy tính -- BÀI TẬP LỚN} \\
+    \rule{\linewidth}{0.3pt} \\
+    \begin{center}
+        \huge \textbf{Phân tích và trực quan hóa không gian cảnh: Hệ thống nhận diện biển số xe} \\
+        \rule{\linewidth}{0.3pt}
+    \end{center}
+\end{flushleft}
+
+\vspace{0.1cm}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{ll}
+\textbf{Giảng viên hướng dẫn:} & Võ Thanh Hùng \\
+\textbf{Sinh viên:} & Nguyễn Thiên Hào -- 2310853 \\
+            & Phạm Quang Hiếu -- 2310974 \\
+            & Nguyễn Thái Vũ Hoàng -- 2311063 \\
+            & Trịnh Nguyên Phát -- 2312603 \\
+\end{tabular}
+\end{table}
+
+\vspace{0.1cm}
+\begin{center}
+{\footnotesize TP. HỒ CHÍ MINH, THÁNG 04 NĂM 2026}
+\end{center}
+\end{titlepage}
+
+% =======================================================================
+\tableofcontents
+\newpage
+
+% =======================================================================
+% 1. MÔ TẢ BÀI TOÁN & MỤC TIÊU
+% =======================================================================
+\section{Mô tả bài toán và mục tiêu}
+
+\subsection{Giới thiệu bài toán}
+Nhận diện biển số xe (License Plate Recognition -- LPR) là một bài toán cốt lõi trong lĩnh vực Thị giác máy tính (Computer Vision), được ứng dụng rộng rãi trong các hệ thống bãi đỗ xe thông minh, thu phí tự động, kiểm soát an ninh giao thông và quản lý phương tiện.
+
+Bài toán yêu cầu trích xuất chính xác chuỗi ký tự trên biển số xe từ ảnh hoặc video camera. Đây là một bài toán mang tính tổng hợp cao bao gồm: phát hiện vùng chứa biển số (Detection), phân tích hình học và nắn thẳng biển số (Geometry Analysis), tiền xử lý ảnh (Preprocessing), và nhận diện ký tự quang học (OCR).
+
+\subsection{Đầu vào / Đầu ra}
+\begin{itemize}
+    \item \textbf{Đầu vào (Input):} Ảnh tĩnh (JPG/PNG) hoặc video (MP4/AVI/MOV) chứa hình ảnh xe máy có biển số.
+    \item \textbf{Đầu ra (Output):} Ảnh/video kết quả có đánh dấu bounding box quanh biển số kèm chuỗi ký tự đã nhận diện được, theo định dạng chuẩn hóa (VD: \texttt{59C1-65331}).
+\end{itemize}
+
+\subsection{Mục tiêu chính}
+\begin{enumerate}
+    \item Xây dựng một pipeline Computer Vision hoàn chỉnh từ đầu đến cuối cho bài toán LPR.
+    \item Hiện thực và \textbf{so sánh hai phương pháp} phát hiện biển số: Deep Learning (YOLOv8) và Computer Vision truyền thống (Sobel + Morphology + Contours).
+    \item Kết hợp mô hình OCR hiện đại (PARSeq) để nhận diện ký tự với độ chính xác cao.
+    \item Đánh giá định lượng (Accuracy, Precision, Recall, F1-Score) trên bộ dữ liệu thực tế.
+\end{enumerate}
+
+\subsection{Phạm vi và giả định}
+\begin{itemize}
+    \item Phạm vi: Biển số xe máy Việt Nam (1 dòng hoặc 2 dòng), góc chụp từ phía trước hoặc phía sau.
+    \item Giả định: Mỗi ảnh chứa ít nhất một biển số xe; ảnh được chụp trong điều kiện ánh sáng chấp nhận được (không quá tối hoặc quá ngược sáng); biển số không bị che khuất hoàn toàn.
+\end{itemize}
+
+% =======================================================================
+% 2. CƠ SỞ LÝ THUYẾT
+% =======================================================================
+\section{Cơ sở lý thuyết}
+
+\subsection{Kiến trúc YOLOv8 -- Phát hiện đối tượng bằng Deep Learning}
+YOLOv8 (You Only Look Once version 8) là mô hình phát hiện đối tượng thế hệ mới thuộc họ YOLO, thuộc nhóm \textbf{single-stage detector}. Thay vì tách bài toán thành hai giai đoạn (đề xuất vùng rồi phân loại), YOLO thực hiện cả hai trong một lần truyền xuôi (forward pass) duy nhất trên toàn bộ ảnh.
+
+\textbf{Vai trò trong pipeline:} YOLOv8 được sử dụng với trọng số đã huấn luyện chuyên biệt cho biển số xe (\texttt{license\_plate.pt}) để phát hiện nhanh và chính xác vị trí bounding box chứa biển số. Mô hình nhận đầu vào là ảnh kích thước $640 \times 640$ và trả về tọa độ $(x_1, y_1, x_2, y_2)$ cùng confidence score.
+
+\textbf{Lý do chọn:} YOLOv8 có tốc độ suy luận nhanh (phù hợp xử lý real-time trên video), độ chính xác cao trên dữ liệu thực tế, và dễ dàng fine-tune cho domain cụ thể.
+
+\subsection{Phương pháp phát hiện truyền thống -- Sobel, Otsu và Morphology}
+
+\subsubsection{Bộ lọc Sobel -- Phát hiện biên}
+Bộ lọc Sobel tính xấp xỉ đạo hàm bậc nhất theo hướng $x$ (biên dọc) hoặc hướng $y$ (biên ngang). Trong bài toán LPR, ta sử dụng Sobel theo hướng $x$ vì ký tự trên biển số tạo ra nhiều cạnh dọc đứng xếp sát nhau.
+
+Công thức kernel Sobel theo hướng $x$:
+\begin{equation}
+G_x = \begin{bmatrix} -1 & 0 & +1 \\ -2 & 0 & +2 \\ -1 & 0 & +1 \end{bmatrix} * I
+\label{eq:sobel}
+\end{equation}
+trong đó $I$ là ảnh đầu vào grayscale, $*$ là phép toán tích chập (convolution).
+
+\textbf{Vai trò:} Tạo ra bản đồ gradient với giá trị cao tại vị trí có ký tự, giúp phân biệt vùng biển số với nền.
+
+\subsubsection{Phân ngưỡng Otsu}
+Phương pháp Otsu tự động tìm ngưỡng tối ưu $T^*$ để phân ảnh thành hai lớp (foreground/background) bằng cách cực đại hóa phương sai liên lớp (inter-class variance):
+\begin{equation}
+T^* = \arg\max_{T} \left[ \omega_0(T) \cdot \omega_1(T) \cdot (\mu_0(T) - \mu_1(T))^2 \right]
+\label{eq:otsu}
+\end{equation}
+trong đó $\omega_0, \omega_1$ là trọng số hai lớp và $\mu_0, \mu_1$ là giá trị trung bình tương ứng.
+
+\textbf{Vai trò:} Chuyển ảnh gradient Sobel thành ảnh nhị phân, tách rõ vùng có ký tự ra khỏi nền.
+
+\subsubsection{Phép toán hình thái học (Morphological Operations)}
+Sau khi phân ngưỡng, ảnh nhị phân vẫn có nhiều đốm rời rạc. Hai phép toán hình thái học được áp dụng:
+
+\begin{itemize}
+    \item \textbf{Phép đóng (Closing):} $A \bullet B = (A \oplus B) \ominus B$ -- Lấp đầy khoảng trống giữa các ký tự, nối chúng thành một dải nằm ngang. Kernel dẹt $17 \times 4$ giúp kéo dài theo chiều ngang.
+    \item \textbf{Phép mở (Opening):} $A \circ B = (A \ominus B) \oplus B$ -- Loại bỏ nhiễu nhỏ. Kernel $3 \times 3$ xóa các chấm li ti.
+\end{itemize}
+
+\subsubsection{Trích xuất và lọc Contour}
+Sau khi xử lý hình thái học, hệ thống tìm các đường viền ngoài (external contours) rồi lọc bằng các tiêu chí heuristic:
+\begin{itemize}
+    \item Tỷ lệ khung (Aspect Ratio): $1.0 < \frac{w}{h} < 5.5$
+    \item Độ đặc (Extent): $\frac{\text{Area}_{contour}}{\text{Area}_{bbox}} > 0.45$
+    \item Diện tích: $0.5\% < \frac{\text{Area}}{W \cdot H} < 40\%$ tổng ảnh
+\end{itemize}
+
+Contour tốt nhất được chọn dựa trên hàm điểm kết hợp: $\text{score} = \frac{\text{extent} \times \text{area}}{\text{center\_dist} + 1}$, ưu tiên vùng đặc, diện tích lớn và nằm gần tâm ảnh.
+
+\subsection{Tiền xử lý ảnh}
+
+\subsubsection{Gaussian Blur -- Giảm nhiễu}
+Bộ lọc Gaussian áp dụng phép tích chập với kernel Gaussian 2D nhằm làm mượt ảnh, loại bỏ nhiễu tần số cao:
+\begin{equation}
+G(x, y) = \frac{1}{2\pi\sigma^2} \exp\left(-\frac{x^2 + y^2}{2\sigma^2}\right)
+\label{eq:gaussian}
+\end{equation}
+Hệ thống sử dụng kernel kích thước $3 \times 3$ (trong preprocessing) và $5 \times 5$ (trong detection truyền thống).
+
+\subsubsection{CLAHE -- Cân bằng độ tương phản thích nghi}
+CLAHE (Contrast Limited Adaptive Histogram Equalization) chia ảnh thành các ô nhỏ (tile) kích thước $8 \times 8$ pixel và cân bằng histogram cục bộ với ngưỡng cắt (clip limit) $= 1.5$:
+\begin{equation}
+\text{CLAHE}(I) = \text{HE}_{\text{local}}(I; \text{clipLimit}=1.5, \text{tileGrid}=8\times8)
+\end{equation}
+
+\textbf{Vai trò:} Tăng cường độ tương phản cục bộ giúp ký tự trên biển số nổi bật hơn so với nền, đặc biệt hiệu quả trong điều kiện ánh sáng không đồng đều.
+
+\subsection{Biến đổi hình học -- Perspective Transform}
+Biển số xe khi chụp từ camera thường bị nghiêng hoặc biến dạng phối cảnh. Hệ thống thực hiện nắn thẳng bằng phép biến đổi phối cảnh (Perspective Transform):
+
+\begin{equation}
+\begin{bmatrix} x' \\ y' \\ w' \end{bmatrix} = \mathbf{M}_{3\times3} \cdot \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}, \quad
+(X, Y) = \left(\frac{x'}{w'}, \frac{y'}{w'}\right)
+\label{eq:perspective}
+\end{equation}
+
+trong đó $\mathbf{M}$ là ma trận biến đổi $3\times3$ được tính từ 4 điểm góc nguồn (corners) và 4 điểm đích (hình chữ nhật chuẩn). Bốn điểm góc được xác định bằng cách:
+\begin{enumerate}
+    \item Phân ngưỡng Otsu nghịch đảo trên ảnh biển số.
+    \item Tìm contour lớn nhất (diện tích $> 20\%$ ảnh).
+    \item Xấp xỉ đa giác với $\epsilon = 2\%$ chu vi.
+    \item Nếu xấp xỉ được 4 đỉnh thì sử dụng trực tiếp; ngược lại dùng \texttt{minAreaRect}.
+\end{enumerate}
+
+Các điểm sau đó được sắp xếp theo thứ tự (top-left, top-right, bottom-right, bottom-left) bằng thuật toán \texttt{order\_points} dựa trên tổng và hiệu tọa độ.
+
+\subsection{PARSeq -- Nhận diện ký tự (OCR)}
+PARSeq (Permuted Autoregressive Sequence model) là mô hình Scene Text Recognition hiện đại, kết hợp ưu điểm của cả mô hình autoregressive (AR) và non-autoregressive. PARSeq sử dụng cơ chế \textbf{Permuted Autoregressive Sequence modeling} cho phép huấn luyện đồng thời trên nhiều thứ tự giải mã khác nhau.
+
+\textbf{Vai trò trong pipeline:} Ảnh biển số sau khi nắn thẳng được resize về $128 \times 32$ pixel, chuẩn hóa (normalize $\mu=0.5, \sigma=0.5$), rồi đưa qua PARSeq để dự đoán chuỗi ký tự. Đầu ra qua softmax được decoded thành text và confidence score.
+
+\textbf{Xử lý biển số 2 dòng:} Nếu tỷ lệ $w/h < 2.8$, hệ thống tách ảnh thành 2 phần (dòng trên: $0\text{--}60\%$ chiều cao, dòng dưới: $40\%\text{--}100\%$), nhận diện riêng từng dòng rồi ghép kết quả.
+
+\subsection{Non-Maximum Suppression (NMS)}
+NMS loại bỏ các bounding box trùng lặp bằng cách giữ lại box có confidence cao nhất và loại bỏ các box có IoU (Intersection over Union) lớn hơn ngưỡng:
+\begin{equation}
+\text{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|}
+\label{eq:iou}
+\end{equation}
+Hệ thống sử dụng ngưỡng NMS $= 0.4$.
+
+% =======================================================================
+% 3. HIỆN THỰC (IMPLEMENTATION)
+% =======================================================================
+\section{Hiện thực}
+
+Hệ thống được thiết kế theo hướng module hóa nhằm đảm bảo tính linh hoạt khi thử nghiệm và tích hợp các kỹ thuật khác nhau. Trọng tâm của dự án này là việc áp dụng và đánh giá chéo 2 phương pháp tiếp cận riêng biệt cho bài toán dò tìm (Detection), kết hợp chung với một luồng tiền xử lý ảnh và một quy trình nhận diện ký tự (OCR) hiện đại.
+
+\subsection{Hướng 1: Phát hiện bằng Deep Learning (YOLOv8 + PARSeq)}
+Luồng xử lý trí tuệ nhân tạo (Deep Learning) tận dụng khả năng biểu diễn mạnh mẽ của mạng nơ-ron tích chập (CNN). Phương pháp này đem lại độ chính xác cực cao trong môi trường vận hành thực tế nhưng phụ thuộc lớn vào bộ trọng số đã được huấn luyện (\texttt{license\_plate.pt}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    block/.style={rectangle, draw, rounded corners, fill=blue!15, text width=3.2cm, minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+    \node[block] (yolo) {YOLOv8\\(Object Detection)};
+    \node[block, right=of yolo] (nms) {NMS Filtering\\(IoU = 0.4)};
+    \node[block, right=of nms] (crop) {Crop \& Preprocess\\(CLAHE, Blur)};
+    \node[block, below=of crop] (warp) {Geometry Warp\\(Perspective Transform)};
+    \node[block, left=of warp] (ocr) {PARSeq OCR\\(Text Recognition)};
+    \node[block, left=of ocr] (format) {Format Output\\(Regex)};
+    
+    \draw[arrow] (yolo) -- (nms);
+    \draw[arrow] (nms) -- (crop);
+    \draw[arrow] (crop) -- (warp);
+    \draw[arrow] (warp) -- (ocr);
+    \draw[arrow] (ocr) -- (format);
+\end{tikzpicture}
+\caption{Quy trình phát hiện và nhận diện bằng YOLOv8 kết hợp PARSeq}
+\label{fig:yolo_pipeline}
+\end{figure}
+
+Các bước thao tác trong pipeline này gồm:
+\begin{enumerate}
+    \item \textbf{Phát hiện (Detection):} Đưa ảnh kích thước $640 \times 640$ đi vào trực tiếp mô hình YOLOv8 qua bước feed-forward. YOLO hoạt động theo cơ chế "single-stage", dự đoán trực tiếp tọa độ hộp giới hạn (bounding box) đi kèm điểm tự tin (confidence score $\geq 0.2$). Kỹ thuật Non-Maximum Suppression (NMS) lập tức được áp dụng để giữ lại duy nhất bounding box tốt nhất.
+    \item \textbf{Cắt ảnh \& Lọc nhiễu:} Vượt qua bước định vị không gian, phần ảnh khung chứa biển số được cắt ly (crop). Ngay lập tức thuật toán cân bằng sáng CLAHE (Contrast Limited Adaptive Histogram Equalization) cùng Gaussian Blur sẽ vào cuộc để giải quyết triệt để tình trạng chói sáng cục bộ và giảm thiểu hột nhiễu.
+    \item \textbf{Warp Perspective (Nắn thẳng):} Phân tích đa giác của block ảnh cropped để tìm ra 4 góc (corners) đặc trưng. Thông qua phép biến đổi hình học chiếu phối cảnh (Perspective Transform), ảnh sẽ được "bẻ" lại cho ngay ngắn với mặt phẳng nhìn, chuẩn bị tốt nhất cho OCR.
+    \item \textbf{Nhận diện chữ (OCR):} Phân bổ tập ảnh vào kiến trúc PARSeq (Scene Text Recognition). Đầu ra được giải mã và định dạng lại thành chuỗi chuấn như \texttt{59C1-65331}. Đáng chú ý, nếu nhận diện thuộc loại biển vuông (tỉ lệ rộng/cao $< 2.8$), luồng OCR sẽ tự động bóc tách khu vực biển riêng thành dòng trên (60\% chiều cao) và dòng dưới nhằm tránh việc nhầm lẫn thứ tự ký tự.
+\end{enumerate}
+
+\subsection{Hướng 2: Xử lý vùng hình học (Traditional CV + PARSeq)}
+
+Trái ngược với luồng Deep Learning, pipeline Truyền thống này không yêu cầu quá trình học có giám sát trên GPU, cũng như không sử dụng sẵn kiến thức từ bộ dữ liệu nào. Do đó, thuật toán phải đi sâu vào định dạng mức xám và dựa vào các đặc trưng logic hình học tĩnh học kinh điển của biển số.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    block/.style={rectangle, draw, rounded corners, fill=green!15, text width=3.2cm, minimum height=1cm, align=center, font=\small},
+    arrow/.style={->, thick, >=stealth}
+]
+    \node[block] (gray) {Grayscale \& Blur};
+    \node[block, right=of gray] (sobel) {Sobel X\\(Vertical Edges)};
+    \node[block, right=of sobel] (otsu) {Otsu Threshold\\(Binary Map)};
+    \node[block, below=of otsu] (morph) {Morphology\\(Close \& Open)};
+    \node[block, left=of morph] (contour) {Find Contours};
+    \node[block, left=of contour] (filter) {Heuristic Filter\\(Select best bbox)};
+    
+    \draw[arrow] (gray) -- (sobel);
+    \draw[arrow] (sobel) -- (otsu);
+    \draw[arrow] (otsu) -- (morph);
+    \draw[arrow] (morph) -- (contour);
+    \draw[arrow] (contour) -- (filter);
+\end{tikzpicture}
+\caption{Quy trình phát hiện biển số tuần tự bằng kỹ thuật xử lý ảnh cơ bản}
+\label{fig:cv_pipeline}
+\end{figure}
+
+Các bước cụ thể theo sát sơ đồ trên được trình bày như sau:
+\begin{enumerate}
+    \item \textbf{Tiền xử lý thô:} Ảnh được quy đổi về khung thang độ xám (Grayscale) do đặc tính thông tin màu RGB đã không còn cần thiết, theo ngay sau là việc áp dụng bộ lọc mượt không gian Gaussian 5x5 để triệt tiêu các pixel sắc sảo dạng nhiễu hạt.
+    \item \textbf{Dò biên dọc (Sobel X) \& Phân ngưỡng Otsu:} Vì các phần tử chữ cái nằm sát nhau trên bảng số thường tạo ra gradient cạnh thẳng đứng nối tiếp dầy đặc, việc dùng ma trận đạo hàm \texttt{cv2.Sobel} theo hướng ngang ($x$) làm nổi cực mạnh các mảng dải này lên ranh giới vùng cạnh. Ngay sau đó thuật toán phân tách nhị phân Otsu lập tức cắt bỏ nền, làm lộ diện dải âm bản đen trắng khắc gọt.
+    \item \textbf{Hình thái học nhóm tự kết nối (Morphology):} Thay vì đối mặt với sự phân rã của từng cụm ký tự mỏng trên biển số, hệ thống sử dụng toán tử Hình thái học để bịt khe hở. Toán tử Đóng (Close) đi kèm thông lượng hạt nhân $17 \times 4$ dạng chữ nhật nằm ngang giúp "trám" không gian giữa các chữ lại, cấu thành một vệt khối chữ nhật đặc đồng nhất. Phép Mở (Open) tiếp bước gột loại các khối liti hạt bụi.
+    \item \textbf{Khoanh vùng đa giác \& Trích lọc Heuristic:} Tới bước này, hàm \texttt{cv2.findContours} lập tức móc ra lớp vỏ ngoại biên trên khối đó. Hệ thống sàng lọc theo khung quy tắc Heuristic tỉ mỉ: Tỉ lệ khung (Aspect ratio từ $1.0\text{--}5.5$) và Mức độ bao phủ khối tâm hình (Extent $> 0.45$).
+    \item \textbf{Khoanh vùng ảnh ngọc \& OCR:} Vùng nào có số điểm logic hình học tốt nhất (như phần diện tích lớn, ở ngay giữa khung camera) sẽ trực tiếp chuyển giao cho bước crop phần khung ảnh xám đem đi áp dụng thẳng vòng quy trình OCR như nhánh mô hình YOLO.
+\end{enumerate}
+
+Đoạn mã cốt lõi mô phỏng trực tiếp cụm logic khai thác đặc trưng viền này bằng OpenCV:
+\begin{lstlisting}[language=Python, caption=Cụm xử lý Sobel và biến đổi hình thái học nổi bật thiết kế trong phương pháp Traditional]
+# 1. Quet bien theo huong X va tao ban do nhi phan linh hoat Otsu
+sobel_x = cv2.Sobel(blurred, cv2.CV_8U, dx=1, dy=0, ksize=3)
+_, thresh = cv2.threshold(sobel_x, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+# 2. Lien ket doi tuong cac chu cai roi rac thanh mot khoi vung bao kin lien tuc
+rect_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (17, 4))
+closed = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, rect_kernel)
+\end{lstlisting}
+
+\subsection{Luồng đánh giá kiểm định đa cấu trúc}
+Tiến cuối vòng lặp, hệ thống xây dựng độc lập các module đánh giá (Evaluation Pipeline). Bằng các option tùy chỉnh trên môi trường CLI (\texttt{--mode test} tương ứng bộ dataset Test và \texttt{--method cv/yolo}), kịch bản trích xuất song song liên tục vào tập Label JSON thực tế của bộ \textit{GreenParking} có trên bộ nhớ để tính toán và tự render tự động các chỉ số Accuracy, Precision, Recall và F1-Score cuối cùng. Các khung ảnh mà model trả ra sai kết quả đều được trích ly sao lưu một bản tại mục \texttt{results/output\_failed/} cho việc rà soát thủ công.
+
+% =======================================================================
+% 4. DỮ LIỆU
+% =======================================================================
+\section{Dữ liệu sử dụng}
+
+\subsection{Nguồn dữ liệu}
+Dự án sử dụng bộ dữ liệu \textbf{GreenParking} -- một tập dữ liệu biển số xe Việt Nam được thu thập từ hệ thống camera bãi đỗ xe. Dữ liệu được chia thành hai tập:
+
+\begin{table}[H]
+\centering
+\caption{Thống kê bộ dữ liệu}
+\label{tab:dataset}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|l|}
+\hline
+\textbf{Tập dữ liệu} & \textbf{File nhãn} & \textbf{Mô tả} \\
+\hline
+Test & \texttt{test\_labels.json} & Tập kiểm tra chính \\
+\hline
+Validation & \texttt{valid\_labels.json} & Tập kiểm chứng \\
+\hline
+\end{tabular}
+\end{table}
+
+Nhãn ground truth được lưu dưới dạng JSON với cặp key-value: \texttt{\{tên\_ảnh: chuỗi\_biển\_số\}}.
+
+\subsection{Tiền xử lý dữ liệu}
+Dữ liệu ảnh đầu vào được xử lý qua các bước:
+\begin{enumerate}
+    \item \textbf{Đọc ảnh:} Sử dụng OpenCV đọc ảnh ở không gian màu BGR.
+    \item \textbf{Chuyển đổi không gian màu:} BGR $\rightarrow$ Grayscale để giảm chiều dữ liệu.
+    \item \textbf{Giảm nhiễu:} Gaussian Blur với kernel $3 \times 3$.
+    \item \textbf{Cân bằng ánh sáng:} CLAHE với clip limit $= 1.5$ và tile grid $8 \times 8$.
+\end{enumerate}
+
+% =======================================================================
+% 5. KẾT QUẢ THỰC NGHIỆM
+% =======================================================================
+\section{Kết quả thực nghiệm}
+
+\subsection{Trực quan hóa các bước xử lý trung gian}
+
+Hệ thống tự động lưu lại các bước trung gian trong quá trình xử lý, giúp phân tích và debug pipeline hiệu quả.
+
+\subsubsection{Pipeline tiền xử lý ảnh biển số}
+Khi phát hiện được vùng chứa biển số, ảnh crop đi qua các bước tiền xử lý sau:
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+    \includegraphics[width=0.35\textwidth]{../results/report_images/frame_0_plate_0_1_original.jpg} &
+    \includegraphics[width=0.35\textwidth]{../results/report_images/frame_0_plate_0_2_grayscale.jpg} \\
+    (a) Ảnh gốc (crop) & (b) Chuyển Grayscale \\[6pt]
+    \includegraphics[width=0.35\textwidth]{../results/report_images/frame_0_plate_0_3_denoised.jpg} &
+    \includegraphics[width=0.35\textwidth]{../results/report_images/frame_0_plate_0_4_enhanced.jpg} \\
+    (c) Sau Gaussian Blur & (d) Sau CLAHE \\
+\end{tabular}
+\caption{Các bước tiền xử lý ảnh biển số}
+\label{fig:preprocessing_steps}
+\end{figure}
+
+\subsubsection{Pipeline phát hiện Traditional CV}
+Các bước trung gian của phương pháp Traditional CV:
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+    \includegraphics[width=0.4\textwidth]{../results/report_images/cv_1_sobel_thresh.jpg} &
+    \includegraphics[width=0.4\textwidth]{../results/report_images/cv_2_morph_blob.jpg} \\
+    (a) Sobel X + Otsu Threshold & (b) Sau Morphology (Close + Open) \\
+\end{tabular}
+\caption{Các bước phát hiện bằng phương pháp truyền thống}
+\label{fig:cv_steps}
+\end{figure}
+
+\subsubsection{Nắn thẳng biển số (Warp Perspective)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.35\textwidth]{../results/report_images/frame_0_plate_0_5_warped.jpg}
+\caption{Ảnh biển số sau khi nắn thẳng bằng Perspective Transform}
+\label{fig:warped}
+\end{figure}
+
+\subsection{Kết quả nhận diện hoàn chỉnh}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../results/report_images/frame_0_full_result.jpg}
+\caption{Kết quả nhận diện hoàn chỉnh: bounding box + text + confidence score}
+\label{fig:full_result}
+\end{figure}
+
+\subsection{Đánh giá định lượng}
+
+Hệ thống đánh giá tự động so sánh hai phương pháp trên cùng bộ dữ liệu, sử dụng các chỉ số:
+
+\begin{itemize}
+    \item \textbf{Accuracy (Acc):} $\frac{\text{TP}}{\text{Total}}$ -- tỷ lệ nhận diện đúng hoàn toàn (exact match).
+    \item \textbf{Precision:} $\frac{\text{TP}}{\text{Detected}}$ -- \% đúng trong số các ảnh phát hiện được biển số.
+    \item \textbf{Recall:} $\frac{\text{TP}}{\text{Total}}$ -- tỷ lệ nhận diện đúng / tổng ảnh có GT.
+    \item \textbf{F1-Score:} $\frac{2 \cdot P \cdot R}{P + R}$ -- trung bình điều hòa.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả đánh giá hai phương pháp (trên tập dữ liệu kiểm tra)}
+\label{tab:evaluation}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Method} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+YOLO + PARSeq & 96.74\% & 100.00\% & 96.74\% & 0.9834 \\
+\hline
+Traditional CV + PARSeq & 45.14\% & 65.95\% & 45.14\% & 0.5360 \\
+\hline
+\end{tabular}
+\end{table}
+
+% =======================================================================
+% 6. NHẬN XÉT VÀ THẢO LUẬN
+% =======================================================================
+\section{Nhận xét và thảo luận}
+
+\subsection{Điểm mạnh của hệ thống}
+
+\subsubsection{Pipeline YOLO + PARSeq}
+\begin{itemize}
+    \item \textbf{Độ chính xác cao:} YOLOv8 được fine-tune cho biển số xe nên phát hiện chính xác ngay cả trong điều kiện ánh sáng phức tạp, góc chụp đa dạng.
+    \item \textbf{Tốc độ nhanh:} Single-stage detector cho phép xử lý real-time trên video.
+    \item \textbf{Ổn định:} Ít bị ảnh hưởng bởi nhiễu nền (đèn xe, chữ trên cản xe, biển quảng cáo).
+\end{itemize}
+
+\subsubsection{Pipeline Traditional CV + PARSeq}
+\begin{itemize}
+    \item \textbf{Hiểu bản chất:} Giúp nắm rõ từng bước xử lý ảnh và cách hoạt động cơ bản của CV.
+    \item \textbf{Không cần GPU:} Hoàn toàn dựa trên CPU, nhẹ và dễ triển khai.
+    \item \textbf{Tùy biến cao:} Có thể điều chỉnh từng tham số (kernel size, threshold, aspect ratio) theo từng domain cụ thể.
+\end{itemize}
+
+\subsection{Các trường hợp làm chưa tốt}
+
+\begin{itemize}
+    \item \textbf{Traditional CV -- False positive:} Phương pháp truyền thống dễ nhầm lẫn các vùng có nhiều cạnh dọc (đèn pha, logo xe, chữ trên cản) với biển số xe, dẫn đến tỷ lệ false positive cao.
+    \item \textbf{Biển số bị che khuất:} Khi biển số bị che một phần (bao tay, bụi bẩn), cả hai phương pháp đều gặp khó khăn trong việc nhận diện đầy đủ ký tự.
+    \item \textbf{Biển số mờ / chất lượng thấp:} Ảnh bị nhòe (motion blur), chụp từ xa hoặc độ phân giải thấp khiến PARSeq khó đọc chính xác ký tự.
+    \item \textbf{Biển số 2 dòng:} Việc tách 2 dòng dựa trên tỷ lệ $w/h$ có thể không chính xác nếu vùng crop không khớp sát viền biển số.
+\end{itemize}
+
+\subsection{Thảo luận}
+
+\subsubsection{So sánh hai phương pháp phát hiện}
+\begin{table}[H]
+\centering
+\caption{So sánh YOLO vs. Traditional CV}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Tiêu chí} & \textbf{YOLO} & \textbf{Traditional CV} \\
+\hline
+Độ chính xác phát hiện & Cao & Trung bình \\
+\hline
+Tốc độ xử lý & Nhanh (GPU) & Nhanh (CPU) \\
+\hline
+Kháng nhiễu nền & Tốt & Kém \\
+\hline
+Yêu cầu dữ liệu huấn luyện & Có & Không \\
+\hline
+Tùy biến tham số & Thấp & Cao \\
+\hline
+Khả năng giải thích & Thấp (black-box) & Cao (white-box) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Ảnh hưởng của tham số}
+\begin{itemize}
+    \item \textbf{YOLO confidence threshold (0.2):} Ngưỡng thấp giúp không bỏ sót biển số nhưng có thể tăng false positive. Cân bằng giữa recall và precision.
+    \item \textbf{NMS IoU threshold (0.4):} Loại bỏ hiệu quả các box trùng lặp mà không ảnh hưởng box chính xác.
+    \item \textbf{CLAHE clip limit (1.5):} Giá trị thấp tránh tăng nhiễu quá mức, phù hợp với ảnh biển số có nền tương đối đồng nhất.
+    \item \textbf{Morphology kernel (17×4):} Kernel dẹt ngang giúp nối ký tự hiệu quả cho biển số 1 dòng, nhưng có thể gây ảnh hưởng với biển 2 dòng.
+    \item \textbf{Tỷ lệ phân tách biển 2 dòng (2.8):} Ngưỡng được chọn thực nghiệm; biển số 1 dòng thông thường có tỷ lệ $w/h > 3$.
+\end{itemize}
+
+\subsubsection{Hạn chế của hệ thống}
+\begin{itemize}
+    \item Chưa hỗ trợ biển số ô tô (kích thước và tỷ lệ khác xe máy).
+    \item Phương pháp Traditional CV phụ thuộc nhiều vào các tham số heuristic, khó tổng quát hóa.
+    \item PARSeq được huấn luyện trên dữ liệu tiếng Anh, có thể nhầm lẫn một số ký tự tiếng Việt đặc biệt.
+    \item Chưa có cơ chế theo dõi (tracking) biển số qua nhiều frame video để consolidate kết quả.
+\end{itemize}
+
+% =======================================================================
+% 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% =======================================================================
+\section{Kết luận và hướng phát triển}
+
+\subsection{Kết luận}
+Nhóm đã xây dựng thành công một hệ thống nhận diện biển số xe hoàn chỉnh, tích hợp nhiều kỹ thuật Computer Vision từ cơ bản đến nâng cao:
+
+\begin{itemize}
+    \item \textbf{Thu thập và tiền xử lý dữ liệu:} Sử dụng bộ dữ liệu GreenParking với nhãn ground truth; tiền xử lý gồm chuyển đổi không gian màu, giảm nhiễu Gaussian và cân bằng sáng CLAHE.
+    \item \textbf{Phân tích hình học:} Phát hiện biên (Sobel), phát hiện góc (contour approximation), ước lượng phép biến đổi phối cảnh (perspective transform) để nắn thẳng biển số.
+    \item \textbf{Phân tích nội dung:} Phát hiện đối tượng biển số (YOLOv8 và Traditional CV), nhận diện ký tự (PARSeq OCR).
+    \item \textbf{Trực quan hóa:} Hiển thị bounding box, text, confidence; lưu ảnh trung gian; hỗ trợ xử lý video với hiển thị FPS.
+    \item \textbf{Đánh giá:} So sánh hai phương pháp bằng các chỉ số định lượng (Accuracy, Precision, Recall, F1), phân tích ảnh sai.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\begin{enumerate}
+    \item \textbf{Object tracking:} Tích hợp SORT/DeepSORT để theo dõi biển số liên tục qua nhiều frame, giảm nhiễu nhận diện và consolidate kết quả.
+    \item \textbf{Fine-tune PARSeq trên dữ liệu Việt Nam:} Huấn luyện lại module OCR trên bộ ký tự biển số Việt Nam để cải thiện accuracy.
+    \item \textbf{Super-resolution:} Áp dụng mô hình siêu phân giải (ESRGAN/Real-ESRGAN) cho ảnh biển số chất lượng thấp hoặc chụp từ xa.
+    \item \textbf{Mở rộng hỗ trợ biển ô tô:} Bổ sung format và logic xử lý cho biển số ô tô với kích thước và bố cục khác.
+    \item \textbf{Xây dựng demo tương tác:} Phát triển giao diện web (Gradio/Streamlit) cho phép upload ảnh/video và xem kết quả trực tuyến.
+    \item \textbf{Tối ưu tốc độ:} Chuyển đổi mô hình sang TensorRT hoặc ONNX để tăng tốc suy luận trên edge devices.
+\end{enumerate}
+
+% =======================================================================
+% TÀI LIỆU THAM KHẢO
+% =======================================================================
+\newpage
+\section*{Link mã nguồn}
+\textbf{Repository mã nguồn:} \url{https://github.com/TrinhPhat2082005/BTL4_CV} \\
+\textit{(Code đầy đủ, README hướng dẫn chạy, dataset và kết quả thực nghiệm)}
+
+\end{document}

@@ -1,0 +1,7 @@
+ultralytics
+opencv-python
+numpy
+matplotlib
+easyocr
+pytorch-lightning
+timm
